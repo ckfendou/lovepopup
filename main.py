@@ -2,7 +2,6 @@ import tkinter as tk, random, time, sys, math
 root = None
 h, a = [], []
 # 暖心文案库，可自行修改
-t = ["多喝水呀", "好好爱自己", "好好吃饭", "保持好心情", "我想你了", "顺顺利利", "别熬夜", "天凉了多穿衣服"]
 t = [
     "多喝水呀",
     "好好爱自己",
@@ -146,7 +145,7 @@ def w():
         a.append(w)
         r.update()
         time.sleep(0.005)  # 控制满屏弹窗出现速度
-    # 4. 停留10秒后，依次关闭满屏弹窗
+    # 4. 停留4秒后，依次关闭满屏弹窗
     time.sleep(4)
     total_time = 1.0
     num_windows = len(a)
