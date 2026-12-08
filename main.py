@@ -1,7 +1,8 @@
 import tkinter as tk, random, time, sys, math
-
+root = None
 h, a = [], []
 # 暖心文案库，可自行修改
+t = ["多喝水呀", "好好爱自己", "好好吃饭", "保持好心情", "我想你了", "顺顺利利", "别熬夜", "天凉了多穿衣服"]
 t = [
     "多喝水呀",
     "好好爱自己",
@@ -81,6 +82,23 @@ def g(n, w, h):
     return p
 
 
+exit_requested = False
+
+def close_all(event=None):
+    global exit_requested
+    exit_requested = True
+
+    for window in h + a:
+        try:
+            window.destroy()
+        except tk.TclError:
+            pass
+
+    try:
+        root.destroy()
+    except tk.TclError:
+        pass
+
 def wx(x, y, tip=None, is_h=True):
     """创建单个弹窗窗口"""
     w = tk.Toplevel()
@@ -93,20 +111,26 @@ def wx(x, y, tip=None, is_h=True):
     tk.Label(w, text=tip or random.choice(t), bg=random.choice(c),
              font=("微软雅黑", 14), width=20, height=3).pack()
     # 绑定空格键：一键关闭所有窗口并退出程序
-    w.bind('<space>', lambda e: [_.destroy() for _ in h + a] or sys.exit())
+    # w.bind('<space>', lambda e: [_.destroy() for _ in h + a] or sys.exit())
+    w.bind('<space>', close_all)
     return w
 
 
 def w():
     """主程序逻辑"""
     # 隐藏主窗口，仅显示弹窗
-    r = tk.Tk()
+    global root
+    root = tk.Tk()
+    r = root
+
     r.withdraw()
     # 获取屏幕分辨率
     sw, sh = r.winfo_screenwidth(), r.winfo_screenheight()
     n = 100  # 爱心窗口数量，可调整
     # 1. 生成爱心形状的弹窗
     for i, (x, y) in enumerate(g(n, sw, sh)):
+        if exit_requested:
+            return
         # 最后一个窗口显示专属文案，可自行修改
         w = wx(x, y, "充实自己" if i == n - 1 else None)
         h.append(w)
@@ -129,12 +153,19 @@ def w():
     if num_windows > 0:
         interval = total_time / num_windows
         for window in a:
+            if exit_requested:
+                return
+
+            try:
+                window.destroy()
+            except tk.TclError:
+                pass
             if isinstance(window, tk.Toplevel) and window.winfo_exists():
                 window.destroy()
             r.update()
             time.sleep(interval)
     # 保持主循环
-    r.mainloop()
+    r.destroy()
 
 
 if __name__ == "__main__":
